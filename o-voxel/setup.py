@@ -19,8 +19,16 @@ else:
 if not IS_HIP:
     cc_flag = []
 else:
-    archs = os.getenv("GPU_ARCHS", "native").split(";")
-    cc_flag = [f"--offload-arch={arch}" for arch in archs]
+    archs = os.getenv("GPU_ARCHS", "gfx1030").split(";")
+    _rocm = os.getenv("ROCM_PATH", "")
+    cc_flag = [f"--offload-arch={a}" for a in archs] + [
+        f"--rocm-path={_rocm}",
+        f"--rocm-device-lib-path={os.path.join(_rocm,'lib','llvm','amdgcn','bitcode')}",
+        "-fms-extensions", "-Wno-c++11-narrowing",
+    ]
+
+def src(path):
+    return path[:-3] + ".hip" if IS_HIP and path.endswith(".cu") else path
 
 setup(
     name="o_voxel",
@@ -34,20 +42,19 @@ setup(
             name="o_voxel._C",
             sources=[
                 # Hashmap functions
-                "src/hash/hash.cu",
-                # Convert functions
+                src("src/hash/hash.cu"),                # Convert functions
                 "src/convert/flexible_dual_grid.cpp",
                 "src/convert/volumetic_attr.cpp",
                 ## Serialization functions
-                "src/serialize/api.cu",
-                "src/serialize/hilbert.cu",
-                "src/serialize/z_order.cu",
+                src("src/serialize/api.cu"),
+                src("src/serialize/hilbert.cu"),
+                src("src/serialize/z_order.cu"),
                 # IO functions
                 "src/io/svo.cpp",
                 "src/io/filter_parent.cpp",
                 "src/io/filter_neighbor.cpp",
                 # Rasterization functions
-                "src/rasterize/rasterize.cu",
+                src("src/rasterize/rasterize.cu"),
                 
                 # main
                 "src/ext.cpp",

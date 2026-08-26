@@ -1,3 +1,4 @@
+#include "hip/hip_runtime.h"
 #pragma once
 #include "config.h"
 
@@ -273,10 +274,10 @@ __forceinline__ __device__ float3 getRayDir(
 
 #ifdef DEBUG
 #define CHECK_CUDA(...) __VA_ARGS__; {\
-auto ret = cudaDeviceSynchronize(); \
-if (ret != cudaSuccess) { \
-std::cerr << "\n[CUDA ERROR] in " << __FILE__ << "\nLine " << __LINE__ << ": " << cudaGetErrorString(ret); \
-throw std::runtime_error(cudaGetErrorString(ret)); \
+auto ret = hipDeviceSynchronize(); \
+if (ret != hipSuccess) { \
+std::cerr << "\n[CUDA ERROR] in " << __FILE__ << "\nLine " << __LINE__ << ": " << hipGetErrorString(ret); \
+throw std::runtime_error(hipGetErrorString(ret)); \
 }}
 #define DEBUG_PRINT(...) printf(__VA_ARGS__)
 #else
