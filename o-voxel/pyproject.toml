@@ -15,11 +15,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "o_voxel"
-version = "0.0.1"
-description = "All about voxel."
-requires-python = ">=3.8"
+version = "0.0.1+rocm.10.0"
+description = "All about voxel. (AMD ROCm fork)"
+requires-python = ">=3.12"
 authors = [
     { name = "Jianfeng Xiang", email = "belljig@outlook.com" }
+]
+maintainers = [
+    { name = "Drayton Monkman", email = "dmonkman@proton.me" }
 ]
 dependencies = [
     "torch",
