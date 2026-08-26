@@ -18,10 +18,10 @@ name: Build o_voxel ROCm wheel
 # ────────────────────────────────────────────────────────────────────────────────
 
 on:
-  workflow_dispatch:          # manual "Run workflow" button
+  workflow_dispatch:
     inputs:
       gfx_arch:
-        description: "GPU arch(s), semicolon-separated. Default = RDNA1-4 consumer set."
+        description: "GPU arch(s), semicolon-separated. Default = RDNA1-4 consumer set + gfx1250."
         default: "gfx1010;gfx1011;gfx1012;gfx1030;gfx1031;gfx1032;gfx1033;gfx1034;gfx1035;gfx1036;gfx1100;gfx1101;gfx1102;gfx1103;gfx1150;gfx1151;gfx1152;gfx1153;gfx1200;gfx1201;gfx1250"
         required: true
       torch_pin:
@@ -33,20 +33,20 @@ on:
         default: "10.0.0"
         required: true
   release:
-    types: [created]          # also build when you publish a release
+    types: [created]
 
 env:
   TORCH_PIN:   ${{ github.event.inputs.torch_pin || '2.13.0+rocm10.0.0' }}
   ROCM_PIN:    ${{ github.event.inputs.rocm_pin  || '10.0.0' }}
   ROCM_INDEX:  https://stable.repo.amd.com/rocm/whl-next/
-  # NOTE: default arch list is the RDNA consumer set (matches the sanity-tested
-  # table). To also cover Instinct, append: gfx908;gfx90a;gfx942;gfx950 — and
-  # gfx1250 once you want the RDNA4.5 APU. They bloat build time/size for hardware
-  # that won't run desktop ComfyUI, so they're opt-in via the dispatch input.
+  # NOTE: default arch list is the RDNA consumer set plus gfx1250 (the RDNA4.5
+  # APU target — baked in now to save re-running the fanout later). To also cover
+  # Instinct, append: gfx908;gfx90a;gfx942;gfx950 — those bloat build time/size for
+  # hardware that won't run desktop ComfyUI, so they stay opt-in via the input.
 
 permissions:
   contents: read
-  id-token: write             # required for build provenance attestation
+  id-token: write
   attestations: write
 
 jobs:
@@ -56,13 +56,13 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2022, ubuntu-24.04]
-        python-version: ["3.12"]     # add "3.13" once you've confirmed it runs
+        python-version: ["3.12"]
     steps:
       - name: Checkout (rocm-gfx1030)
         uses: actions/checkout@v4
         with:
           ref: rocm-gfx1030
-          submodules: recursive       # o-voxel needs the Eigen submodule
+          submodules: recursive
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -153,7 +153,7 @@ jobs:
         shell: pwsh
         env:
           GPU_ARCHS: ${{ env.GFX_ARCH }}
-          DISTUTILS_USE_SDK: "1"       # let setuptools use the MSVC env
+          DISTUTILS_USE_SDK: "1"
         run: |
           Write-Host "Building for $env:GPU_ARCHS with ROCM_PATH=$env:ROCM_PATH"
           python -m pip wheel .\o-voxel --no-build-isolation --no-deps -w dist -v 2>&1 | Tee-Object build.log
